@@ -1,0 +1,9 @@
+.DS_Store
+.venv/
+__pycache__/
+.pytest_cache/
+data/*.db*
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml

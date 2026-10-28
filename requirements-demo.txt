@@ -1,0 +1,3 @@
+# Optional tooling for authentic browser screenshots; not required to run MedGuard.
+-r requirements.txt
+playwright>=1.40,<2

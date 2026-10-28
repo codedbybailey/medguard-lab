@@ -1,0 +1,12 @@
+# Detection rules
+
+All windows use event timestamps in UTC, include the ten-minute boundary, and process events in timestamp/event-ID order. Exact replays count once; conflicting event IDs are rejected. Input ordering cannot resolve the true sequence of events sharing the same timestamp; event IDs provide a deterministic tie-break only.
+
+- **Repeated failures:** five failed or denied authentications per account within ten minutes. One finding per continuous threshold crossing. Success closes the sequence. Stale credentials and typing errors can trigger it.
+- **Success after failures:** success following five recent failed or denied authentications for the same account. Failures may originate from different IPs. This intentionally detects distributed attempts but can correlate an attacker's failures with an unrelated legitimate login. Critical is a triage priority, not proof of compromise.
+- **Password spray:** failures or denials against five distinct accounts from one IP within ten minutes, with one finding per continuous threshold crossing. Shared gateways and identity outages can trigger it. Distributed sources, fewer than five target accounts, and slow attempts evade this rule. The alert account is the triggering account; evidence contains all affected accounts.
+- **Outside working hours:** every authentication outside the configured UTC shift, including failures. Start is inclusive; end is exclusive; overnight shifts work. Hospital shifts, weekends, daylight saving changes, and on-call schedules require contextual review; there are no per-user schedules.
+- **Unfamiliar IP:** every authentication from outside the fixed per-account baseline. New addresses are never trusted automatically. VPNs, NAT, roaming devices, and approved network changes can produce noise. IP identity is not device identity or geolocation.
+- **Permission violation:** a resource outside the role policy. Successful access is High (70); denied or failed access is Medium (45), since enforcement may have worked. Policy drift can produce false positives. A denied request remains useful evidence of attempted misuse.
+
+Single-event rules deliberately retain individual findings for evidence. Repeated attempts can therefore generate many low/medium findings; no alert grouping, rate limiting, or behavioral baseline is implemented. Rule changes may change finding IDs and reset investigation statuses. Preserve an external investigation record before tuning.
